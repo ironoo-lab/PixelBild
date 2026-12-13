@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131b">
+  <title>PIXEL FRAME V2.0</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="PIXEL FRAME Startseite">
+        <span class="brand-mark" aria-hidden="true">PX</span>
+        <span class="brand-title">PIXEL FRAME <span>V2.0</span></span>
+      </a>
+      <span class="status-badge offline" id="connectionBadge">Offline</span>
+    </header>
+
+    <main>
+      <section class="card preview-card" aria-labelledby="previewTitle">
+        <div class="card-heading">
+          <div><p class="eyebrow">LIVE-VORSCHAU</p><h1 id="previewTitle">Dein Pixel-Frame</h1></div>
+          <span class="frame-size">32 × 32 · 1.024 Pixel</span>
+        </div>
+
+        <div class="preview-toolbar">
+          <div class="segmented view-switch" aria-label="Vorschaumodus">
+            <button type="button" class="active" data-view="frame">Rahmen-Ansicht</button>
+            <button type="button" data-view="pixel">Pixel-Raster</button>
+          </div>
+          <button class="tool-button" id="btnGlow" type="button" aria-pressed="true">Diffusor-Glow</button>
+        </div>
+
+        <div class="frame-stage">
+          <div class="frame-bezel" id="frameBezel">
+            <div class="mat-opening">
+              <canvas id="pixelCanvas" width="32" height="32" aria-label="32-mal-32-Pixel-Editor"></canvas>
+              <canvas id="gridCanvas" width="32" height="32" aria-hidden="true"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="preview-meta">
+          <span id="metaInfo">32 × 32 Pixel · 1 Frame · 3.072 Bytes</span>
+          <span id="powerEstimate" class="power-estimate" aria-live="polite">Stromschätzung wird berechnet …</span>
+        </div>
+
+        <div class="frame-controls">
+          <div class="frame-toolbar">
+            <strong>Frames <span id="frameCount">1</span></strong>
+            <div class="frame-actions">
+              <button class="button compact" id="btnAddFrame" type="button">+ Frame</button>
+              <button class="button compact" id="btnDuplicateFrame" type="button">Kopieren</button>
+              <button class="button compact" id="btnDeleteFrame" type="button">Löschen</button>
+            </div>
+          </div>
+          <div class="frame-strip" id="frameStrip" aria-label="Animationsframes"></div>
+          <button class="button secondary play-button" id="btnPlay" type="button" aria-pressed="false">▶ Vorschau abspielen</button>
+        </div>
+
+        <div class="editor-tools">
+          <div class="tool-group" role="group" aria-label="Zeichenwerkzeuge">
+            <button class="tool-button active" id="toolDraw" type="button" aria-pressed="true">✎ Malen</button>
+            <button class="tool-button" id="toolFill" type="button" aria-pressed="false">▧ Füllen</button>
+            <button class="tool-button" id="toolPicker" type="button" aria-pressed="false">⌖ Pipette</button>
+            <button class="tool-button" id="btnUndo" type="button" disabled>↶ Undo</button>
+          </div>
+          <div class="tool-group">
+            <button class="tool-button" id="btnSymmetry" type="button" aria-pressed="false">↔ Spiegeln</button>
+            <button class="tool-button" id="btnGrid" type="button" aria-pressed="false">▦ Raster</button>
+            <button class="tool-button" id="btnCropMode" type="button" aria-pressed="false">✥ Bildausschnitt ziehen</button>
+          </div>
+        </div>
+        <div class="palette-bar" id="paletteBar" aria-label="Farbpalette">
+          <button class="color-dot selected" type="button" data-color="#ff304f" aria-label="Rot" title="Rot"></button>
+          <button class="color-dot" type="button" data-color="#ffbf3f" aria-label="Gelb" title="Gelb"></button>
+          <button class="color-dot" type="button" data-color="#32d6a0" aria-label="Grün" title="Grün"></button>
+          <button class="color-dot" type="button" data-color="#438cff" aria-label="Blau" title="Blau"></button>
+          <button class="color-dot" type="button" data-color="#b58aff" aria-label="Violett" title="Violett"></button>
+          <button class="color-dot" type="button" data-color="#ffffff" aria-label="Weiß" title="Weiß"></button>
+          <button class="color-dot" type="button" data-color="#000000" aria-label="Schwarz" title="Schwarz"></button>
+          <label class="custom-color" title="Eigene Farbe"><span>+</span><input id="customColor" type="color" value="#ff304f" aria-label="Eigene Farbe wählen"></label>
+        </div>
+      </section>
+
+      <section class="card controls-card" aria-labelledby="controlsTitle">
+        <div class="card-heading"><div><p class="eyebrow">EDITOR</p><h2 id="controlsTitle">Steuerung</h2></div></div>
+        <label class="file-picker">
+          <span class="file-picker-icon" aria-hidden="true">↑</span>
+          <span><strong>Bild auswählen</strong><small>PNG, JPG oder GIF</small></span>
+          <input id="mediaInput" type="file" accept="image/png, image/jpeg, image/gif">
+        </label>
+
+        <div class="template-row">
+          <label for="templateSelect">Starter-Vorlagen</label>
+          <select id="templateSelect" class="select-input">
+            <option value="">Vorlage auswählen …</option>
+            <option value="heart">Pulsierendes Herz</option>
+            <option value="pacman">Pac-Man</option>
+            <option value="rainbow">Regenbogenschleife</option>
+            <option value="smiley">Retro-Smiley</option>
+            <option value="fire">Lagerfeuer</option>
+          </select>
+        </div>
+
+        <div id="cropControl" class="control-block hidden">
+          <div class="range-heading"><label for="zoomSlider">Zoom</label><output id="zoomLabel" for="zoomSlider">100 %</output></div>
+          <input id="zoomSlider" type="range" min="100" max="300" step="5" value="100">
+          <div class="range-heading sub-range"><label for="cropX">X-Position</label><output id="cropXLabel" for="cropX">0</output></div>
+          <input id="cropX" type="range" min="-100" max="100" value="0">
+          <div class="range-heading sub-range"><label for="cropY">Y-Position</label><output id="cropYLabel" for="cropY">0</output></div>
+          <input id="cropY" type="range" min="-100" max="100" value="0">
+          <p class="helper">Das ganze Bild füllt das quadratische Raster. Mit Zoom und Position kann ein Ausschnitt gewählt werden.</p>
+        </div>
+
+        <div class="control-block">
+          <span class="control-label">Farbfilter</span>
+          <div class="btn-grid-3 filter-grid">
+            <button class="filter-button active" type="button" data-filter="orig">Original</button>
+            <button class="filter-button" type="button" data-filter="boost">Farbboost</button>
+            <button class="filter-button" type="button" data-filter="bw">S/W</button>
+          </div>
+        </div>
+        <div class="control-block">
+          <div class="range-heading"><label for="brightnessSlider">Helligkeit</label><output id="brightnessLabel" for="brightnessSlider">140 / 255</output></div>
+          <input id="brightnessSlider" type="range" min="10" max="255" value="140">
+        </div>
+        <div class="control-block">
+          <div class="range-heading"><label for="contrastSlider">Kontrast</label><output id="contrastLabel" for="contrastSlider">100 %</output></div>
+          <input id="contrastSlider" type="range" min="50" max="200" value="100">
+        </div>
+        <div class="control-block">
+          <div class="range-heading"><label for="speedSlider">Frame-Geschwindigkeit</label><output id="speedLabel" for="speedSlider">200 ms</output></div>
+          <input id="speedSlider" type="range" min="40" max="1000" step="20" value="200">
+        </div>
+
+        <div class="transform-row">
+          <button class="button secondary" id="btnRotate" type="button">↻ 90° drehen</button>
+          <button class="button secondary" id="btnFlip" type="button">⇋ Horizontal spiegeln</button>
+        </div>
+        <div class="action-grid">
+          <button class="button secondary" id="btnSaveGallery" type="button">In Galerie speichern</button>
+          <button class="button secondary" id="btnClearCanvas" type="button">Leeren</button>
+          <button class="button secondary" id="btnLedTest" type="button">LED-Test</button>
+          <button class="button secondary" id="btnDownloadPxf" type="button">PXF herunterladen</button>
+        </div>
+        <button class="button btn-primary upload-button" id="btnUploadFrame" type="button">An Bilderrahmen senden <span aria-hidden="true">→</span></button>
+        <p class="helper power-note">Stromschätzung: 20 mA je Farbkanal plus 180 mA Grundlast. Softwarelimit: 7,5 A; keine Messung und kein elektrischer Schutz.</p>
+      </section>
+
+      <section class="card gallery-card" aria-labelledby="galleryTitle">
+        <div class="card-heading gallery-heading">
+          <div><p class="eyebrow">SAMMLUNG</p><h2 id="galleryTitle">Deine Galerie <span class="gallery-count" id="galleryCount">0</span></h2></div>
+          <div class="gallery-actions">
+            <button class="button secondary compact" id="btnExportGal" type="button">Export</button>
+            <label class="button secondary compact import-button">Import<input id="importGalInput" type="file" accept=".json,application/json"></label>
+          </div>
+        </div>
+        <div class="gallery-grid" id="galleryGrid"><p class="empty-gallery">Deine gespeicherten Motive erscheinen hier.</p></div>
+      </section>
+    </main>
+    <footer>PIXEL FRAME V2.0 <span>32 × 32 · Offline First</span></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
